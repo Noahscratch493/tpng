@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TPNG Studio</title>
+
+<script src="https://me.cattymod.app/tpng/tpng.js"></script>
+
+<style>
+:root {
+  --bg:#111318;
+  --surface:#191d25;
+  --surface2:#202631;
+  --surface3:#293241;
+  --border:#303947;
+  --text:#e9edf5;
+  --muted:#929eaf;
+  --accent:#8b9cff;
+  --accent2:#6579e8;
+  --green:#65d6a0;
+  --red:#ff7777;
+}
+
+* { box-sizing:border-box }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  font-size:13px;
+}
+
+button,input,select { font:inherit }
+
+button {
+  cursor:pointer;
+  color:var(--text);
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:8px 12px;
+  transition:.15s;
+}
+
+button:hover {
+  background:var(--surface3);
+  border-color:#6579e8;
+}
+
+button.primary {
+  background:var(--accent2);
+  border-color:var(--accent2);
+  color:white;
+}
+
+button.primary:hover { background:#788af5 }
+
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+header {
+  height:64px;
+  padding:0 22px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo {
+  width:35px;
+  height:35px;
+  border-radius:9px;
+  background:linear-gradient(135deg,#7588ff,#a38bff);
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  color:white;
+  font-size:17px;
+}
+
+.brand-name {
+  font-weight:750;
+  font-size:16px;
+  letter-spacing:-.4px;
+}
+
+.brand-name span { color:var(--accent) }
+
+.brand-sub {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.header-actions {
+  display:flex;
+  gap:8px;
+}
+
+.workspace {
+  max-width:1600px;
+  margin:auto;
+  padding:16px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 360px;
+  gap:15px;
+}
+
+.left {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.right {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.panel {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.panel-head {
+  height:43px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 14px;
+  border-bottom:1px solid var(--border);
+}
+
+.panel-title {
+  font-weight:650;
+  font-size:12px;
+}
+
+.panel-content { padding:13px }
+
+.small {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.toolbar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+}
+
+.separator {
+  width:1px;
+  height:25px;
+  background:var(--border);
+  margin:0 3px;
+}
+
+select,input {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:8px;
+  color:var(--text);
+}
+
+input[type=number] { width:65px }
+
+input[type=color] {
+  width:36px;
+  height:34px;
+  padding:2px;
+  cursor:pointer;
+}
+
+.viewer {
+  min-height:420px;
+  height:calc(100vh - 300px);
+  max-height:700px;
+  background-color:#f3f3f3;
+  background-image:
+    linear-gradient(45deg,#d1d1d1 25%,transparent 25%),
+    linear-gradient(-45deg,#d1d1d1 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#d1d1d1 75%),
+    linear-gradient(-45deg,transparent 75%,#d1d1d1 75%);
+  background-size:20px 20px;
+  background-position:0 0,0 10px,10px -10px,-10px 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:auto;
+  padding:35px;
+  position:relative;
+}
+
+#preview {
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  max-width:none;
+  max-height:none;
+  box-shadow:0 5px 25px #0004;
+}
+
+.empty {
+  color:#555;
+  text-align:center;
+  pointer-events:none;
+}
+
+.empty-icon {
+  font-size:42px;
+  margin-bottom:10px;
+}
+
+.editor {
+  position:relative;
+  height:280px;
+  background:#10141b;
+  overflow:hidden;
+}
+
+#code {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  resize:none;
+  border:0;
+  outline:0;
+  border-radius:0;
+  padding:15px 17px;
+  background:transparent;
+  color:#dbe5f5;
+  font:12px/1.8 "Cascadia Code",Consolas,monospace;
+  white-space:pre;
+  tab-size:4;
+  overflow:auto;
+}
+
+#code:focus { outline:none }
+
+.editor-footer {
+  padding:8px 13px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.status {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+}
+
+.dot.error { background:var(--red) }
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.stat {
+  padding:11px;
+  background:var(--surface2);
+  border-radius:7px;
+}
+
+.stat-value {
+  font-size:19px;
+  font-weight:750;
+  margin-top:4px;
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+
+.pixel-info {
+  background:var(--surface2);
+  padding:12px;
+  border-radius:7px;
+}
+
+.pixel-row {
+  display:flex;
+  justify-content:space-between;
+  margin-top:9px;
+  font-family:monospace;
+  font-size:11px;
+}
+
+.swatch {
+  height:38px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  margin-bottom:10px;
+  background-color:#fff;
+  background-image:
+    linear-gradient(45deg,#ccc 25%,transparent 25%),
+    linear-gradient(-45deg,#ccc 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#ccc 75%),
+    linear-gradient(-45deg,transparent 75%,#ccc 75%);
+  background-size:12px 12px;
+  background-position:0 0,0 6px,6px -6px,-6px 0;
+}
+
+#pixelColor {
+  width:100%;
+  height:100%;
+  border-radius:5px;
+}
+
+.drop {
+  outline:2px dashed var(--accent);
+  outline-offset:-8px;
+}
+
+.file-label {
+  display:inline-block;
+  padding:8px 12px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:var(--surface2);
+  cursor:pointer;
+}
+
+.file-label:hover { border-color:var(--accent) }
+
+input[type=file] { display:none }
+
+.zoom-control {
+  display:flex;
+  gap:9px;
+  align-items:center;
+}
+
+input[type=range] {
+  width:110px;
+  padding:0;
+  accent-color:var(--accent);
+}
+
+.toast {
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  opacity:0;
+  background:#293343;
+  border:1px solid #43516a;
+  color:white;
+  padding:11px 18px;
+  border-radius:8px;
+  transition:.2s;
+  pointer-events:none;
+  z-index:10;
+}
+
+.toast.show {
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+footer {
+  padding:15px 22px;
+  color:var(--muted);
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  font-size:10px;
+}
+
+@media(max-width:900px) {
+  .workspace { grid-template-columns:1fr }
+  .right { display:grid;grid-template-columns:1fr 1fr }
+  .viewer { height:450px }
+}
+
+@media(max-width:560px) {
+  header { padding:0 12px }
+  .workspace { padding:9px }
+  .right { display:flex }
+  .viewer { min-height:300px;height:350px;padding:15px }
+  .header-actions button { padding:7px }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">T</div>
+    <div>
+      <div class="brand-name">Text-<span>PNG</span> Studio</div>
+      <div class="brand-sub">VIEWER & CONVERTER</div>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <button onclick="newImage()">＋ New</button>
+    <button class="primary" onclick="exportTPNG()">↓ Export</button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <section class="left">
+
+    <!-- IMAGE VIEWER -->
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Image Preview</span>
+
+        <div class="zoom-control">
+          <span class="small" id="zoomLabel">8×</span>
+          <input id="zoom" type="range" min="1" max="40" value="8">
+          <button onclick="fitImage()">Fit</button>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewer">
+        <div class="empty" id="empty">
+          <div class="empty-icon">▧</div>
+          <div><b>No image loaded</b></div>
+          <div class="small">Open a TPNG or PNG file to get started.</div>
+        </div>
+
+        <canvas id="preview" hidden></canvas>
+      </div>
+    </div>
+
+    <!-- TPNG SOURCE -->
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">TPNG Source Editor</span>
+        <span class="small" id="version">TPNG 1.0</span>
+      </div>
+
+      <div class="panel-content">
+        <div class="toolbar">
+          <button class="primary" onclick="renderSource()">▶ Render</button>
+          <button onclick="formatSource()">Format</button>
+          <button onclick="copySource()">Copy</button>
+          <button onclick="exportTPNG()">Save .tpng</button>
+        </div>
+      </div>
+
+      <div class="editor">
+        <textarea id="code" spellcheck="false"
+          autocomplete="off" autocapitalize="off"
+          aria-label="TPNG source editor"></textarea>
+      </div>
+
+      <div class="editor-footer">
+        <div class="status">
+          <span class="dot" id="statusDot"></span>
+          <span class="small" id="status">Ready</span>
+        </div>
+        <span class="small" id="lineInfo">0 lines</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SIDEBAR -->
+
+  <aside class="right">
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">File Information</span>
+      </div>
+
+      <div class="panel-content">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Width</div>
+            <div class="stat-value" id="infoWidth">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Height</div>
+            <div class="stat-value" id="infoHeight">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Pixels</div>
+            <div class="stat-value" id="infoPixels">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Format</div>
+            <div class="stat-value" style="font-size:15px" id="infoFormat">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Pixel Inspector</span>
+      </div>
+
+      <div class="panel-content">
+        <div class="pixel-info">
+          <div class="swatch">
+            <div id="pixelColor"></div>
+          </div>
+
+          <div class="small">Selected pixel</div>
+
+          <div class="pixel-row">
+            <span>Position</span>
+            <span id="pixelPosition">-</span>
+          </div>
+
+          <div class="pixel-row">
+            <span>HEX</span>
+            <span id="pixelHex">-</span>
+          </div>
+
+          <div class="pixel-row">
+            <span>RGBA</span>
+            <span id="pixelRGBA">-</span>
+          </div>
+        </div>
+
+        <p class="small">Click any pixel in the preview to inspect its color.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Import & Convert</span>
+      </div>
+
+      <div class="panel-content">
+        <div class="toolbar" style="flex-direction:column;align-items:stretch">
+          <label class="file-label" for="openTPNG">📄 Open TPNG file</label>
+          <input id="openTPNG" type="file" accept=".tpng,.txt">
+
+          <label class="file-label" for="openPNG">🖼️ Import PNG image</label>
+          <input id="openPNG" type="file" accept="image/png">
+
+          <button onclick="exportTPNG()">↓ Export TPNG</button>
+          <button onclick="exportPNG()">↓ Export PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Quick Settings</span>
+      </div>
+
+      <div class="panel-content">
+        <div class="toolbar" style="flex-direction:column;align-items:stretch">
+          <label class="small">PNG / TPNG export</label>
+          <select id="alphaMode">
+            <option value="true">Preserve alpha (RGBA)</option>
+            <option value="false">RGB only</option>
+          </select>
+
+          <button onclick="copyDimensions()">Copy dimensions</button>
+          <button onclick="resetZoom()">Reset zoom</button>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</main>
+
+<footer>
+  <span>TPNG Studio · Powered by tpng.js</span>
+  <span>Text-PNG Format · TPNG 1.0</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* --------------------------------
+   STATE
+-------------------------------- */
+
+let image = null;
+let zoom = 8;
+let selectedPixel = null;
+let currentFileName = "image";
+let renderTimer = null;
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("preview");
+const ctx = canvas.getContext("2d", {
+  willReadFrequently:true,
+  colorSpace:"srgb"
+});
+
+const code = $("code");
+
+/* --------------------------------
+   LIBRARY CHECK
+-------------------------------- */
+
+function checkLibrary() {
+  if (typeof window.TPNG !== "function") {
+    setStatus(
+      "Could not load tpng.js. Check the library URL.",
+      true
+    );
+    return false;
+  }
+
+  return true;
+}
+
+/* --------------------------------
+   UI HELPERS
+-------------------------------- */
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+
+  setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+function setStatus(message, error = false) {
+  $("status").textContent = message;
+  $("statusDot").classList.toggle("error", error);
+}
+
+function updateLineCount() {
+  $("lineInfo").textContent =
+    code.value.split("\n").length + " lines";
+}
+
+function updateInfo() {
+  if (!image) return;
+
+  $("infoWidth").textContent = image.width;
+  $("infoHeight").textContent = image.height;
+  $("infoPixels").textContent =
+    (image.width * image.height).toLocaleString();
+
+  $("infoFormat").textContent = "TPNG";
+  $("version").textContent = "TPNG 1.0";
+}
+
+/* --------------------------------
+   RENDERING
+-------------------------------- */
+
+function renderImage() {
+  if (!image) return;
+
+  try {
+    image.render(canvas, 1);
+
+    canvas.hidden = false;
+    $("empty").hidden = true;
+
+    updateZoom();
+    updateInfo();
+
+    setStatus("Image rendered successfully.");
+  } catch (error) {
+    setStatus(error.message, true);
+    toast(error.message);
+  }
+}
+
+function updateZoom() {
+  if (!image) return;
+
+  zoom = Number($("zoom").value);
+  $("zoomLabel").textContent = zoom + "×";
+
+  canvas.style.width = (image.width * zoom) + "px";
+  canvas.style.height = (image.height * zoom) + "px";
+  canvas.style.imageRendering = "pixelated";
+}
+
+$("zoom").addEventListener("input", updateZoom);
+
+function resetZoom() {
+  $("zoom").value = 8;
+  updateZoom();
+}
+
+function fitImage() {
+  if (!image) return;
+
+  const viewer = $("viewer");
+
+  const availableWidth = viewer.clientWidth - 70;
+  const availableHeight = viewer.clientHeight - 70;
+
+  const scale = Math.floor(Math.min(
+    availableWidth / image.width,
+    availableHeight / image.height,
+    40
+  ));
+
+  $("zoom").value = Math.max(1, scale);
+  updateZoom();
+}
+
+/* --------------------------------
+   TPNG SOURCE
+-------------------------------- */
+
+function renderSource() {
+  if (!checkLibrary()) return;
+
+  try {
+    image = TPNG.parse(code.value);
+
+    renderImage();
+    updateInfo();
+
+    selectedPixel = null;
+    clearInspector();
+
+    toast("TPNG rendered successfully!");
+  } catch (error) {
+    setStatus(error.message, true);
+    toast("TPNG error: " + error.message);
+  }
+}
+
+function formatSource() {
+  if (!image) return;
+
+  try {
+    const parsed = TPNG.parse(code.value);
+    code.value = parsed.toString({
+      alpha: $("alphaMode").value === "true"
+    });
+
+    updateLineCount();
+    toast("Source formatted.");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+function syncSource() {
+  if (!image) return;
+
+  code.value = image.toString({
+    alpha: $("alphaMode").value === "true"
+  });
+
+  updateLineCount();
+}
+
+function copySource() {
+  navigator.clipboard.writeText(code.value)
+    .then(() => toast("Source copied!"))
+    .catch(() => toast("Clipboard access unavailable."));
+}
+
+function exportTPNG() {
+  if (!image) {
+    toast("No image to export.");
+    return;
+  }
+
+  try {
+    image.download(currentFileName + ".tpng");
+    toast("TPNG export started.");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+/* --------------------------------
+   PNG EXPORT
+-------------------------------- */
+
+async function exportPNG() {
+  if (!image) {
+    toast("No image to export.");
+    return;
+  }
+
+  try {
+    await image.downloadPNG(currentFileName + ".png");
+    toast("PNG export started.");
+  } catch (error) {
+    toast("PNG export failed: " + error.message);
+  }
+}
+
+/* --------------------------------
+   OPEN TPNG
+-------------------------------- */
+
+$("openTPNG").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+
+    const parsed = TPNG.parse(text);
+
+    image = parsed;
+    code.value = text;
+
+    currentFileName = file.name.replace(/\.[^.]+$/, "");
+
+    renderImage();
+    updateLineCount();
+    clearInspector();
+
+    toast("Opened " + file.name);
+  } catch (error) {
+    setStatus(error.message, true);
+    toast("Could not open file: " + error.message);
+  }
+
+  event.target.value = "";
+});
+
+/* --------------------------------
+   OPEN PNG
+-------------------------------- */
+
+$("openPNG").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    image = await TPNG.fromPNG(file);
+
+    currentFileName = file.name.replace(/\.[^.]+$/, "");
+
+    syncSource();
+    renderImage();
+    clearInspector();
+
+    toast("PNG converted into TPNG!");
+  } catch (error) {
+    setStatus(error.message, true);
+    toast("PNG import failed: " + error.message);
+  }
+
+  event.target.value = "";
+});
+
+/* --------------------------------
+   PIXEL INSPECTOR
+-------------------------------- */
+
+function clearInspector() {
+  $("pixelPosition").textContent = "-";
+  $("pixelHex").textContent = "-";
+  $("pixelRGBA").textContent = "-";
+  $("pixelColor").style.background = "transparent";
+}
+
+function inspectPixel(x, y) {
+  if (!image) return;
+
+  const p = image.getPixel(x, y);
+
+  const hex = "#" + [p.r,p.g,p.b,p.a]
+    .map(n => n.toString(16).padStart(2,"0"))
+    .join("")
+    .toUpperCase();
+
+  $("pixelPosition").textContent = `${x}, ${y}`;
+  $("pixelHex").textContent = hex;
+
+  $("pixelRGBA").textContent =
+    `${p.r}, ${p.g}, ${p.b}, ${p.a}`;
+
+  $("pixelColor").style.background =
+    `rgba(${p.r},${p.g},${p.b},${p.a / 255})`;
+
+  selectedPixel = {x,y};
+}
+
+canvas.addEventListener("click", event => {
+  if (!image) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+  const x = Math.floor(
+    (event.clientX - rect.left) / rect.width * image.width
+  );
+
+  const y = Math.floor(
+    (event.clientY - rect.top) / rect.height * image.height
+  );
+
+  if (
+    x >= 0 && y >= 0 &&
+    x < image.width && y < image.height
+  ) {
+    inspectPixel(x,y);
+  }
+});
+
+/* --------------------------------
+   DRAG AND DROP
+-------------------------------- */
+
+const viewer = $("viewer");
+
+viewer.addEventListener("dragover", event => {
+  event.preventDefault();
+  viewer.classList.add("drop");
+});
+
+viewer.addEventListener("dragleave", () => {
+  viewer.classList.remove("drop");
+});
+
+viewer.addEventListener("drop", async event => {
+  event.preventDefault();
+  viewer.classList.remove("drop");
+
+  const file = event.dataTransfer.files[0];
+  if (!file) return;
+
+  try {
+    if (file.name.toLowerCase().endsWith(".tpng") ||
+        file.name.toLowerCase().endsWith(".txt")) {
+
+      const text = await file.text();
+      image = TPNG.parse(text);
+      code.value = text;
+
+    } else if (file.type === "image/png") {
+
+      image = await TPNG.fromPNG(file);
+      syncSource();
+
+    } else {
+      throw new Error("Unsupported file type.");
+    }
+
+    currentFileName = file.name.replace(/\.[^.]+$/, "");
+
+    renderImage();
+    updateLineCount();
+    clearInspector();
+
+    toast("Image opened!");
+  } catch (error) {
+    setStatus(error.message, true);
+    toast(error.message);
+  }
+});
+
+/* --------------------------------
+   NEW IMAGE
+-------------------------------- */
+
+function newImage() {
+  if (!checkLibrary()) return;
+
+  const w = Number(prompt("Image width:", "16"));
+  const h = Number(prompt("Image height:", "16"));
+
+  if (
+    !Number.isInteger(w) ||
+    !Number.isInteger(h) ||
+    w < 1 || h < 1 ||
+    w * h > 1000000
+  ) {
+    toast("Invalid dimensions.");
+    return;
+  }
+
+  try {
+    image = new TPNG(w, h, "#00000000");
+
+    currentFileName = "untitled";
+
+    syncSource();
+    renderImage();
+    clearInspector();
+
+    toast("New image created!");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+function copyDimensions() {
+  if (!image) return;
+
+  navigator.clipboard.writeText(
+    `${image.width} ${image.height}`
+  ).then(() => toast("Dimensions copied!"));
+}
+
+/* --------------------------------
+   KEYBOARD SHORTCUTS
+-------------------------------- */
+
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) &&
+      event.key === "Enter") {
+    event.preventDefault();
+    renderSource();
+  }
+});
+
+/* --------------------------------
+   LIVE EDITOR LINE INFO
+-------------------------------- */
+
+code.addEventListener("input", () => {
+  updateLineCount();
+});
+
+/* --------------------------------
+   INITIALIZATION
+-------------------------------- */
+
+function initialize() {
+  if (!checkLibrary()) return;
+
+  const sample = `TPNG 1.0
+SIZE 8 8
+DATA
+#00000000 #00000000 #00000000 #FF0000 #FF0000 #00000000 #00000000 #00000000
+#00000000 #00000000 #FF0000 #FF0000 #FF0000 #FF0000 #00000000 #00000000
+#00000000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #00000000
+#FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000
+#FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000
+#00000000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #FF0000 #00000000
+#00000000 #00000000 #FF0000 #FF0000 #FF0000 #FF0000 #00000000 #00000000
+#00000000 #00000000 #00000000 #FF0000 #FF0000 #00000000 #00000000 #00000000`;
+
+  try {
+    image = TPNG.parse(sample);
+    code.value = sample;
+
+    renderImage();
+    updateLineCount();
+
+    setStatus("TPNG Studio ready.");
+  } catch (error) {
+    setStatus("Initialization error: " + error.message, true);
+  }
+}
+
+initialize();
+
+</script>
+</body>
+</html>
